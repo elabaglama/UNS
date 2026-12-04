@@ -117,86 +117,102 @@
     officeIo.observe(office);
   }
 
-  // Farza: hover preview; click opens seekable player with sound
+  // Farza: YouTube hover preview + click lightbox
+  const YT_ID = "Zmo5kLlvKf4";
   const farzaFrame = document.querySelector(".farza-frame");
-  const farzaVideo = document.querySelector(".farza-video");
+  const farzaHoverHost = document.querySelector(".farza-yt-hover");
   const lightbox = document.getElementById("farzaLightbox");
-  const lightboxVideo = document.querySelector(".farza-lightbox-video");
+  const lightboxYt = document.querySelector(".farza-lightbox-yt");
   const closeBtn = document.querySelector(".farza-close");
-  const srcMp4 = "media/farza-review.mp4";
-  const srcMov = "media/farza-review.mov";
-  let resolvedSrc = null;
-  let farzaExpanded = false;
+  let farzaHoverIframe = null;
+  let hoverTimer = null;
 
-  const resolveSrc = async () => {
-    if (resolvedSrc) return resolvedSrc;
-    try {
-      const r = await fetch(srcMp4, { method: "HEAD" });
-      resolvedSrc = r.ok ? srcMp4 : srcMov;
-    } catch (_) {
-      resolvedSrc = srcMov;
+  const ytEmbed = (opts) => {
+    const p = new URLSearchParams({
+      autoplay: opts.autoplay ? "1" : "0",
+      mute: opts.mute ? "1" : "0",
+      controls: opts.controls ? "1" : "0",
+      rel: "0",
+      modestbranding: "1",
+      playsinline: "1",
+      enablejsapi: "1",
+    });
+    if (opts.loop) {
+      p.set("loop", "1");
+      p.set("playlist", YT_ID);
     }
-    return resolvedSrc;
+    return `https://www.youtube-nocookie.com/embed/${YT_ID}?${p.toString()}`;
   };
 
-  if (farzaFrame && farzaVideo) {
-    farzaFrame.addEventListener("pointerenter", async () => {
-      if (farzaExpanded || (lightbox && !lightbox.hidden)) return;
-      const src = await resolveSrc();
-      if (!farzaVideo.src.endsWith(src.split("/").pop())) farzaVideo.src = src;
-      farzaVideo.muted = true;
-      farzaVideo.removeAttribute("controls");
-      farzaFrame.classList.add("is-playing");
-      farzaVideo.play().catch(() => {});
+  const ensureHoverPlayer = () => {
+    if (!farzaHoverHost || farzaHoverIframe) return;
+    farzaHoverIframe = document.createElement("iframe");
+    farzaHoverIframe.title = "Farza review preview";
+    farzaHoverIframe.allow =
+      "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+    farzaHoverIframe.setAttribute("allowfullscreen", "");
+    farzaHoverIframe.src = ytEmbed({ autoplay: true, mute: true, controls: false, loop: true });
+    farzaHoverHost.appendChild(farzaHoverIframe);
+  };
+
+  const stopHoverPlayer = () => {
+    if (!farzaHoverIframe) return;
+    farzaHoverIframe.remove();
+    farzaHoverIframe = null;
+    if (farzaHoverHost) farzaHoverHost.innerHTML = "";
+  };
+
+  const openLightbox = () => {
+    if (!lightbox || !lightboxYt) return;
+    clearTimeout(hoverTimer);
+    farzaFrame?.classList.remove("is-playing");
+    stopHoverPlayer();
+    lightbox.hidden = false;
+    lightboxYt.src = ytEmbed({ autoplay: true, mute: false, controls: true, loop: false });
+    document.body.style.overflow = "hidden";
+  };
+
+  const closeLightbox = () => {
+    if (!lightbox || !lightboxYt) return;
+    lightbox.hidden = true;
+    lightboxYt.removeAttribute("src");
+    document.body.style.overflow = "";
+    farzaFrame?.classList.remove("is-playing");
+  };
+
+  if (farzaFrame) {
+    farzaFrame.addEventListener("pointerenter", () => {
+      if (lightbox && !lightbox.hidden) return;
+      clearTimeout(hoverTimer);
+      hoverTimer = setTimeout(() => {
+        ensureHoverPlayer();
+        farzaFrame.classList.add("is-playing");
+      }, 120);
     });
     farzaFrame.addEventListener("pointerleave", () => {
-      if (farzaExpanded || (lightbox && !lightbox.hidden)) return;
+      if (lightbox && !lightbox.hidden) return;
+      clearTimeout(hoverTimer);
       farzaFrame.classList.remove("is-playing");
-      farzaVideo.pause();
+      stopHoverPlayer();
     });
-    farzaFrame.addEventListener("click", async (e) => {
-      // let native control clicks work once expanded/lightbox open
-      if (e.target.closest("video") && (farzaExpanded || (lightbox && !lightbox.hidden))) return;
-      if (!lightbox || !lightboxVideo) return;
-      const src = await resolveSrc();
-      const t = farzaVideo.currentTime || 0;
-      farzaExpanded = true;
-      farzaFrame.classList.add("is-playing", "is-expanded");
-      lightbox.hidden = false;
-      if (!lightboxVideo.src.endsWith(src.split("/").pop())) lightboxVideo.src = src;
-      lightboxVideo.controls = true;
-      lightboxVideo.muted = false;
-      try { lightboxVideo.currentTime = t; } catch (_) {}
-      lightboxVideo.play().catch(() => {});
+    farzaFrame.addEventListener("click", (e) => {
+      if (e.target.closest(".buildspace-on-farza")) return;
+      openLightbox();
+    });
+    farzaFrame.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openLightbox();
+      }
     });
   }
 
-  const closeLightbox = () => {
-    if (!lightbox || !lightboxVideo) return;
-    const t = lightboxVideo.currentTime || 0;
-    lightbox.hidden = true;
-    lightboxVideo.pause();
-    farzaExpanded = false;
-    farzaFrame?.classList.remove("is-expanded", "is-playing");
-    if (farzaVideo) {
-      try { farzaVideo.currentTime = t; } catch (_) {}
-      farzaVideo.pause();
-      farzaVideo.removeAttribute("controls");
-    }
-  };
   closeBtn?.addEventListener("click", closeLightbox);
   lightbox?.addEventListener("click", (e) => {
     if (e.target === lightbox) closeLightbox();
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") closeLightbox();
-    if (!lightbox || lightbox.hidden || !lightboxVideo) return;
-    // seek with arrows while lightbox is open
-    if (e.key === "ArrowRight") {
-      lightboxVideo.currentTime = Math.min((lightboxVideo.duration || 0), lightboxVideo.currentTime + 5);
-    } else if (e.key === "ArrowLeft") {
-      lightboxVideo.currentTime = Math.max(0, lightboxVideo.currentTime - 5);
-    }
   });
 
   // Gallery pile: shuffle order, scatter, drag.
@@ -276,8 +292,8 @@
   const videoIo = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
-        if (entry.target.classList.contains("farza-video")) return;
-        if (entry.target.classList.contains("farza-lightbox-video")) return;
+        if (entry.target.closest(".farza-frame")) return;
+        if (entry.target.classList.contains("farza-lightbox-yt")) return;
         if (entry.isIntersecting) entry.target.play().catch(() => {});
         else entry.target.pause();
       });

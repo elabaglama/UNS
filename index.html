@@ -99,9 +99,9 @@
               </div>
             </div>
             <div class="farza-media">
-              <div class="farza-frame" id="farzaFrame">
+              <div class="farza-frame" id="farzaFrame" role="button" tabindex="0" aria-label="Play Farza review on YouTube">
                 <img class="farza-photo" src="media/farza%20%26%20ela%20copy.png" alt="Farza reviewing Unschooledd" />
-                <video class="farza-video" loop playsinline preload="none" controls></video>
+                <div class="farza-yt-hover" aria-hidden="true"></div>
               </div>
               <a class="buildspace-on-farza" href="https://buildspace.so/" target="_blank" rel="noopener" aria-label="buildspace">
                 <img src="media/buildspace-logo.png" alt="buildspace" />
@@ -335,7 +335,9 @@
 
   <div class="farza-lightbox" id="farzaLightbox" hidden>
     <button type="button" class="farza-close" aria-label="Close">×</button>
-    <video class="farza-lightbox-video" controls playsinline></video>
+    <div class="farza-lightbox-frame">
+      <iframe class="farza-lightbox-yt" title="Farza reviewing Unschooledd" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+    </div>
   </div>
 
   <script src="main.js"></script>

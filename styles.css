@@ -425,39 +425,39 @@ a {
 }
 
 .farza-photo,
-.farza-video {
-  width: 100%;
-  border: 0;
-  border-radius: 14px;
-}
-
-.farza-video {
+.farza-yt-hover {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  border: 0;
+  border-radius: 14px;
+  overflow: hidden;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.35s var(--ease);
+  background: #000;
+}
+
+.farza-yt-hover iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  pointer-events: none;
 }
 
 .farza-frame.is-playing .farza-photo {
   opacity: 0;
 }
 
-.farza-frame.is-playing .farza-video {
+.farza-frame.is-playing .farza-yt-hover {
   opacity: 1;
-  pointer-events: auto;
 }
 
-.farza-frame.is-expanded {
-  z-index: 40;
-}
-
-.farza-frame.is-expanded .farza-video {
-  opacity: 1;
-  pointer-events: auto;
+.farza-frame {
+  cursor: pointer;
 }
 
 
@@ -1034,10 +1034,21 @@ a {
 
 .farza-lightbox[hidden] { display: none; }
 
-.farza-lightbox-video {
+.farza-lightbox-frame {
   width: min(960px, 94vw);
+  aspect-ratio: 16 / 9;
   max-height: 82vh;
   border-radius: 16px;
+  overflow: hidden;
+  background: #000;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+}
+
+.farza-lightbox-yt {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
   background: #000;
 }
 
