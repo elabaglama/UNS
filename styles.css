@@ -368,7 +368,7 @@ a {
 .farza-bubble {
   flex: 0 1 auto;
   max-width: 260px;
-  transform: translateX(95px);
+  transform: translateX(145px);
   color: var(--ink);
   white-space: normal;
 }

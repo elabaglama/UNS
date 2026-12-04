@@ -40,10 +40,8 @@
 
   document.addEventListener(
     "click",
-    (e) => {
-      if (e.target.closest("a, button, .ig-grid img, .pile img, .team-card, .check-here, .farza-frame")) {
-        click();
-      }
+    () => {
+      click();
     },
     true
   );
