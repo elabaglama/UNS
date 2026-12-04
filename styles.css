@@ -424,7 +424,14 @@ a {
   min-width: 0;
 }
 
-.farza-photo,
+.farza-photo {
+  width: 100%;
+  border: 0;
+  border-radius: 14px;
+  display: block;
+  transition: opacity 0.35s var(--ease);
+}
+
 .farza-yt-hover {
   position: absolute;
   inset: 0;
